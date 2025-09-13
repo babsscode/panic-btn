@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breathing Timer</title>
+    <link rel="stylesheet" href="dist/tailwind.min.css" />
+</head>
+<body class="w-[21rem] h-[22rem] bg-stone-100 p-0 m-0 overflow-hidden">
+    <div class="flex flex-col items-center justify-center h-full relative">
+        <!-- Decorative background elements -->
+       
+        
+        <!-- Main content -->
+        <div class="text-center z-10">
+            <div class="mb-6">
+                <h1 class="text-2xl text-slate-700 mb-2">Feeling Distressed?</h1>
+                <p class="text-sm text-slate-600 px-4">Click the Panic Button.</p>
+            </div>
+            
+            <button id="startBtn" class="group relative w-32 h-32 bg-gradient-to-br from-red-400 to-red-600 hover:from-red-500 hover:to-red-700 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                <div class="absolute inset-0 bg-white opacity-20 rounded-full animate-ping"></div>
+                <div class="relative z-10 text-white text-lg font-medium">
+                    PANIC
+                </div>
+                <div class="absolute inset-0 rounded-full border-2 border-white opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
+            </button>            
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -i ./style.css -o ./dist/tailwind.min.css --minify",
+    "clean": "rm -rf build && mkdir build",
+    "package": "npm run build:css && npm run clean && cp -r manifest.json popup.html popup.js breathing.html breathing.js dist icon.png build/ && cd build && zip -r ../panicbtn-extension.zip ."
+  }
+  
+}

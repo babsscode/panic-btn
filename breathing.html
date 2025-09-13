@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breathe.</title>
+    <link rel="stylesheet" href="dist/tailwind.min.css" />
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100 min-h-screen overflow-hidden">
+    <!-- Background decoration -->
+    <div class="fixed inset-0 opacity-10 pointer-events-none">
+        <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-300 rounded-full animate-pulse" style="animation-duration: 8s;"></div>
+        <div class="absolute top-3/4 right-1/4 w-48 h-48 bg-sky-300 rounded-full animate-pulse" style="animation-duration: 6s; animation-delay: 2s;"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-200 rounded-full animate-pulse" style="animation-duration: 10s; animation-delay: 1s;"></div>
+    </div>
+    
+    <!-- Main container -->
+    <div class="flex flex-col items-center justify-center min-h-screen relative z-10">
+        <!-- Header -->
+        <header class="absolute top-8 left-1/2 transform -translate-x-1/2">
+            <h1 class="text-3xl font-light text-slate-700 text-center">Just Breathe.</h1>
+        </header>
+        <!-- Main exercise container -->
+        <main id="exerciseContainer" class="flex flex-col items-center justify-center">
+            <!-- Breathing circle -->
+            <div id="breathingCircle" class="relative mt-20 mb-6">
+                <div id="circleRing" class="w-80 h-80 rounded-full border-4 border-blue-300 flex items-center justify-center relative overflow-hidden">
+                    <!-- Animated background -->
+                    <div id="circleBackground" class="absolute inset-0 bg-gradient-to-br from-blue-200 to-sky-300 rounded-full transition-all duration-1000 ease-in-out opacity-60"></div>
+                    
+                    <!-- Timer display -->
+                    <div class="relative z-10 text-center">
+                        <div id="timer" class="text-8xl font-light text-slate-700 mb-2" aria-live="polite">4</div>
+                        <div id="phase" class="text-xl text-slate-600 font-medium" aria-live="polite">Inhale</div>
+                    </div>
+                </div>
+                
+                <!-- Breathing indicator rings -->
+                <div class="absolute inset-0 rounded-full border border-blue-200 animate-ping pointer-events-none" style="animation-duration: 4s;"></div>
+                <div class="absolute inset-0 rounded-full border border-sky-200 animate-ping pointer-events-none" style="animation-duration: 6s; animation-delay: 1s;"></div>
+
+            </div>
+            
+            <!-- Instructions -->
+        <section id="instructions" class="text-center mt-24 px-8 max-w-2xl">
+            
+            <p>
+                    Follow the breathing pattern: <span class="font-semibold text-blue-700">Inhale for 4</span>, 
+                    <span class="font-semibold text-indigo-700">Hold for 7</span>, 
+                    <span class="font-semibold text-sky-700">Exhale for 8</span>
+            </p>
+            </section>
+
+            <div id="cycle" class="text-lg text-slate-500 mt-4">Cyle</div>
+        </main>
+        
+        <!-- Control buttons -->
+        <div id="controlButtons" class="absolute bottom-20 left-1/2 transform -translate-x-1/2 flex gap-4">
+            <button id="exitBtn" class="hidden text-xl px-8 py-3 bg-slate-500 hover:bg-slate-600 text-white rounded-full  transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300">
+                Exit
+            </button>
+            
+            <button id="repeatBtn" class="hidden text-xl px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-full transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                Another Session
+            </button>
+        </div>
+        
+        <!-- Completion message -->
+        <div id="completionMessage" class="hidden text-center px-8 max-w-2xl">
+            <h2 class="text-4xl font-light text-slate-700 mb-4"> Panic Prevented.</h2>
+            <p class="text-lg text-slate-600 leading-relaxed">
+                You've completed a session of the anxiety reducing 4-7-8 breathing exercise.
+            </p>
+        </div>
+    </div>
+    <script src="breathing.js"></script>
+</body>
+</html>
