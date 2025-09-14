@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,74 +5,363 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Breathe.</title>
     <link rel="stylesheet" href="dist/tailwind.min.css" />
+    <style>
+        /* Custom animations for bubbles */
+        @keyframes bubble-rise {
+            0% { 
+                transform: translateY(100vh) scale(0.1); 
+                opacity: 0; 
+            }
+            10% { 
+                opacity: 0.8; 
+                transform: translateY(90vh) scale(0.3);
+            }
+            50% {
+                transform: translateY(50vh) scale(1);
+                opacity: 0.6;
+            }
+            90% { 
+                opacity: 0.3; 
+                transform: translateY(10vh) scale(0.8);
+            }
+            100% { 
+                transform: translateY(-10vh) scale(0.1); 
+                opacity: 0; 
+            }
+        }
+        
+        @keyframes float-gentle {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg); 
+                opacity: 0.7; 
+            }
+            25% {
+                transform: translateY(-10px) rotate(90deg);
+                opacity: 1;
+            }
+            50% { 
+                transform: translateY(-15px) rotate(180deg); 
+                opacity: 0.8; 
+            }
+            75% {
+                transform: translateY(-10px) rotate(270deg);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes breathe-glow {
+            0%, 100% { 
+                box-shadow: 0 0 30px rgba(59, 130, 246, 0.4), 0 0 60px rgba(59, 130, 246, 0.2);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 60px rgba(59, 130, 246, 0.8), 0 0 120px rgba(59, 130, 246, 0.4);
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes particle-float {
+            0%, 100% { 
+                transform: translate(0, 0) rotate(0deg); 
+                opacity: 0.3; 
+            }
+            50% { 
+                transform: translate(20px, -30px) rotate(180deg); 
+                opacity: 0.7; 
+            }
+        }
+
+        @keyframes wave-pulse {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg); 
+                opacity: 0.1; 
+            }
+            50% { 
+                transform: scale(1.1) rotate(5deg); 
+                opacity: 0.2; 
+            }
+        }
+        
+        .floating-element {
+            animation: float-gentle 8s ease-in-out infinite;
+        }
+
+        .floating-particle {
+            animation: particle-float 12s ease-in-out infinite;
+        }
+        
+        /* Enhanced ocean background with actual underwater image */
+        .ocean-bg {
+            background: 
+                linear-gradient(135deg, 
+                    rgba(14, 165, 233, 0.7) 0%, 
+                    rgba(2, 132, 199, 0.8) 25%, 
+                    rgba(2, 132, 199, 0.8)  50%, 
+                    rgba(14, 165, 233, 0.7) 75%, 
+                    rgba(14, 165, 233, 0.7) 100%),
+                url('PANIC-bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ocean-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="%23ffffff"></path><path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" fill="%23ffffff"></path><path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" fill="%23ffffff"></path></svg>') repeat-x;
+            background-size: 1200px 120px;
+            animation: wave 25s linear infinite;
+            opacity: 0.15;
+        }
+
+        .ocean-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+            animation: wave-pulse 15s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1200px; }
+        }
+        
+        /* Enhanced glassmorphism effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-card-strong {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+        
+        .breathing-circle {
+            will-change: transform;
+        }
+
+        .breathing-circle::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, 
+                rgba(59, 130, 246, 0.2), 
+                rgba(147, 197, 253, 0.3), 
+                rgba(59, 130, 246, 0.2));
+            animation: breathe-glow 4s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        /* Enhanced shimmer effect for buttons */
+        .shimmer-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255,255,255,0.4), 
+                transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition: opacity 0.3s ease;
+        }
+
+        /* Enhanced floating particles */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Text enhancements */
+        .text-shadow-soft {
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Hover effects */
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Ensure proper scaling behavior - FIXED */
+        #circleRing {
+            transform-origin: center;
+            transform: scale(1);
+            transition: none; /* Remove CSS transition to allow JS animation */
+        }
+
+        /* Audio control styles */
+        .audio-control {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 50;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .audio-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .audio-control.muted {
+            opacity: 0.6;
+        }
+
+        .audio-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100 min-h-screen overflow-hidden">
-    <!-- Background decoration -->
+<body class="ocean-bg min-h-screen overflow-hidden">
+    <!-- Audio element -->
+    <audio id="waveAudio" loop>
+        <source src="waves2.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Audio control button -->
+    <button id="audioControl" class="audio-control glass-card text-white hover-lift" aria-label="Toggle wave sounds">
+        <!-- Speaker icon (unmuted) -->
+        <svg id="speakerIcon" class="audio-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18.01,19.86 21,16.28 21,12C21,7.72 18.01,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
+        </svg>
+        
+        <!-- Muted speaker icon (hidden by default) -->
+        <svg id="mutedIcon" class="audio-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.52C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z"/>
+        </svg>
+    </button>
+
+    <!-- Background floating elements and particles -->
     <div class="fixed inset-0 opacity-10 pointer-events-none">
-        <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-300 rounded-full animate-pulse" style="animation-duration: 8s;"></div>
-        <div class="absolute top-3/4 right-1/4 w-48 h-48 bg-sky-300 rounded-full animate-pulse" style="animation-duration: 6s; animation-delay: 2s;"></div>
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-200 rounded-full animate-pulse" style="animation-duration: 10s; animation-delay: 1s;"></div>
+        <div class="floating-element absolute top-1/4 left-1/4 w-32 h-32 bg-white rounded-full"></div>
+        <div class="floating-element absolute top-3/4 right-1/4 w-24 h-24 bg-white rounded-full" style="animation-delay: 2s;"></div>
+        <div class="floating-element absolute top-1/2 left-3/4 w-20 h-20 bg-white rounded-full" style="animation-delay: 4s;"></div>
+        <div class="floating-element absolute bottom-1/4 left-1/3 w-16 h-16 bg-white rounded-full" style="animation-delay: 6s;"></div>
+        
+        <!-- Additional floating particles -->
+        <div class="floating-particle particle absolute top-1/6 left-1/6" style="animation-delay: 1s;"></div>
+        <div class="floating-particle particle absolute top-2/3 right-1/6" style="animation-delay: 3s;"></div>
+        <div class="floating-particle particle absolute bottom-1/3 left-2/3" style="animation-delay: 5s;"></div>
+        <div class="floating-particle particle absolute top-1/3 right-2/3" style="animation-delay: 7s;"></div>
     </div>
     
     <!-- Main container -->
     <div class="flex flex-col items-center justify-center min-h-screen relative z-10">
         <!-- Header -->
         <header class="absolute top-8 left-1/2 transform -translate-x-1/2">
-            <h1 class="text-3xl font-light text-slate-700 text-center">Just Breathe.</h1>
+            <h1 class="text-5xl font-extralight text-white text-center text-shadow-soft">
+                Just Breathe.
+            </h1>
         </header>
+        
         <!-- Main exercise container -->
         <main id="exerciseContainer" class="flex flex-col items-center justify-center">
             <!-- Breathing circle -->
-            <div id="breathingCircle" class="relative mt-20 mb-6">
-                <div id="circleRing" class="w-80 h-80 rounded-full border-4 border-blue-300 flex items-center justify-center relative overflow-hidden">
+            <div id="breathingCircle" class="relative mt-36 mb-8">
+                <div id="circleRing" class="breathing-circle w-80 h-80 rounded-full border-4 border-white/40 flex items-center justify-center relative overflow-hidden glass-card hover-lift" style="background: rgba(255,255,255,0.15);">
                     <!-- Animated background -->
-                    <div id="circleBackground" class="absolute inset-0 bg-gradient-to-br from-blue-200 to-sky-300 rounded-full transition-all duration-1000 ease-in-out opacity-60"></div>
+                    <div id="circleBackground" class="absolute inset-0 rounded-full opacity-60" style="background: rgba(255,255,255,0.15);"></div>
                     
                     <!-- Timer display -->
                     <div class="relative z-10 text-center">
-                        <div id="timer" class="text-8xl font-light text-slate-700 mb-2" aria-live="polite">4</div>
-                        <div id="phase" class="text-xl text-slate-600 font-medium" aria-live="polite">Inhale</div>
+                        <div id="timer" class="text-8xl font-extralight text-white mb-2 text-shadow-soft" aria-live="polite">4</div>
+                        <div id="phase" class="text-2xl text-white/95 font-medium text-shadow-soft" aria-live="polite">Inhale</div>
                     </div>
                 </div>
                 
-                <!-- Breathing indicator rings -->
-                <div class="absolute inset-0 rounded-full border border-blue-200 animate-ping pointer-events-none" style="animation-duration: 4s;"></div>
-                <div class="absolute inset-0 rounded-full border border-sky-200 animate-ping pointer-events-none" style="animation-duration: 6s; animation-delay: 1s;"></div>
-
+                <!-- Enhanced breathing indicator rings -->
+                <div class="absolute inset-0 rounded-full border-2 border-white/30 animate-ping pointer-events-none" style="animation-duration: 4s;"></div>
+                <div class="absolute inset-0 rounded-full border border-white/20 animate-ping pointer-events-none" style="animation-duration: 6s; animation-delay: 1s;"></div>
+                <div class="absolute inset-0 rounded-full border border-white/15 animate-ping pointer-events-none" style="animation-duration: 8s; animation-delay: 2s;"></div>
             </div>
             
             <!-- Instructions -->
-        <section id="instructions" class="text-center mt-24 px-8 max-w-2xl">
-            
-            <p>
-                    Follow the breathing pattern: <span class="font-semibold text-blue-700">Inhale for 4</span>, 
-                    <span class="font-semibold text-indigo-700">Hold for 7</span>, 
-                    <span class="font-semibold text-sky-700">Exhale for 8</span>
-            </p>
+            <section id="instructions" class="text-center mt-16 px-8 max-w-2xl glass-card rounded-3xl p-8 hover-lift">
+                <p class="text-xl text-white/95 leading-relaxed font-light text-shadow-soft">
+                    Follow the breathing pattern: <span class="font-semibold text-green-200">Inhale for 4</span>, 
+                    <span class="font-semibold text-yellow-200">Hold for 7</span>, 
+                    <span class="font-semibold text-purple-200">Exhale for 8</span>
+                </p>
             </section>
 
-            <div id="cycle" class="text-lg text-slate-500 mt-4">Cyle</div>
+            <div id="cycle" class="text-md text-white/85 mt-6 font-medium text-shadow-soft glass-card px-6 py-2 rounded-full">Cycle 1 of 4</div>
         </main>
         
         <!-- Control buttons -->
-        <div id="controlButtons" class="absolute bottom-20 left-1/2 transform -translate-x-1/2 flex gap-4">
-            <button id="exitBtn" class="hidden text-xl px-8 py-3 bg-slate-500 hover:bg-slate-600 text-white rounded-full  transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300">
+        <div id="controlButtons" class="absolute bottom-20 left-1/2 transform -translate-x-1/2 flex gap-6">
+            <button id="exitBtn" class="hidden text-xl px-10 py-4 bg-red-500/80 hover:bg-red-600/90 text-white rounded-full transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-red-300/50 glass-card backdrop-blur-md hover-lift font-medium">
                 Exit
             </button>
             
-            <button id="repeatBtn" class="hidden text-xl px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-full transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300">
+            <button id="repeatBtn" class="hidden text-xl px-10 py-4 bg-gradient-to-r from-blue-500/80 to-blue-600/80 hover:from-blue-600/90 hover:to-blue-700/90 text-white rounded-full transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300/50 glass-card shimmer-btn hover-lift font-medium">
                 Another Session
             </button>
         </div>
         
         <!-- Completion message -->
-        <div id="completionMessage" class="hidden text-center px-8 max-w-2xl">
-            <h2 class="text-4xl font-light text-slate-700 mb-4"> Panic Prevented.</h2>
-            <p class="text-lg text-slate-600 leading-relaxed">
-                You've completed a session of the anxiety reducing 4-7-8 breathing exercise.
+        <div id="completionMessage" class="hidden text-center px-10 max-w-2xl glass-card-strong rounded-3xl p-10 hover-lift">
+            <h2 class="text-5xl font-extralight text-white mb-8 text-shadow-soft">Panic Prevented.</h2>
+            <p class="text-xl text-white/95 leading-relaxed text-shadow-soft font-light">
+                You've completed a session of the anxiety reducing 4-7-8 breathing exercise. 
+                Your mind is now calmer and more focused.
             </p>
         </div>
     </div>
+    
     <script src="breathing.js"></script>
 </body>
 </html>

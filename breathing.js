@@ -8,14 +8,19 @@ class BreathingExercise {
         this.elements = {
             timer: document.getElementById('timer'),
             phase: document.getElementById('phase'),
-            cycle: document.getElementById('cycle'), // New cycle counter element
+            cycle: document.getElementById('cycle'),
             instructions: document.getElementById('instructions'),
             completionMessage: document.getElementById('completionMessage'),
             exitBtn: document.getElementById('exitBtn'),
             repeatBtn: document.getElementById('repeatBtn'),
             outerCircle: document.getElementById('circleRing'),
             circleBackground: document.getElementById('circleBackground'),
-            exerciseContainer: document.getElementById('exerciseContainer')
+            exerciseContainer: document.getElementById('exerciseContainer'),
+            // Audio elements
+            waveAudio: document.getElementById('waveAudio'),
+            audioControl: document.getElementById('audioControl'),
+            speakerIcon: document.getElementById('speakerIcon'),
+            mutedIcon: document.getElementById('mutedIcon')
         };
         
         // Exercise state
@@ -24,12 +29,16 @@ class BreathingExercise {
             currentCycle: 1,        // Current cycle number (1-4)
             currentCount: 4,        // Current countdown number
             isRunning: false,       // Whether exercise is active
-            animationFrameId: null  // For smooth animations
+            animationFrameId: null, // For smooth animations
+            // Audio state
+            audioMuted: false,      // Whether audio is muted
+            audioInitialized: false // Whether audio has been initialized
         };
         
         // Configuration
         this.config = {
-            totalCycles: 4          // Total number of cycles to complete
+            totalCycles: 4,         // Total number of cycles to complete
+            audioVolume: 0.7        // Default audio volume (30%)
         };
         
         // Configuration for each of three breathing phases
@@ -62,13 +71,95 @@ class BreathingExercise {
      */
     initialize() {
         this.setupEventListeners();
+        this.initializeAudio();
         this.startExercise();
+    }
+    
+    /**
+     * Initialize audio settings and prepare for playback
+     */
+    initializeAudio() {
+        if (this.elements.waveAudio) {
+            this.elements.waveAudio.volume = this.config.audioVolume;
+            this.elements.waveAudio.preload = 'auto';
+            
+            // Try to start audio (may be blocked by browser autoplay policy)
+            this.elements.waveAudio.play().then(() => {
+                this.state.audioInitialized = true;
+                console.log('Audio started successfully');
+            }).catch((error) => {
+                console.log('Audio autoplay blocked:', error);
+                // Audio will start on first user interaction
+            });
+        }
+    }
+    
+    /**
+     * Toggle audio mute state
+     */
+    toggleAudio() {
+        if (!this.elements.waveAudio) return;
+        
+        this.state.audioMuted = !this.state.audioMuted;
+        
+        if (this.state.audioMuted) {
+            this.elements.waveAudio.pause();
+            this.showMutedIcon();
+        } else {
+            // Try to play audio
+            this.elements.waveAudio.play().then(() => {
+                this.state.audioInitialized = true;
+                this.showSpeakerIcon();
+            }).catch((error) => {
+                console.log('Error playing audio:', error);
+                // Revert mute state if audio fails to play
+                this.state.audioMuted = true;
+                this.showMutedIcon();
+            });
+        }
+        
+        // Update button appearance
+        this.updateAudioControlAppearance();
+    }
+    
+    /**
+     * Show the speaker icon (unmuted state)
+     */
+    showSpeakerIcon() {
+        this.elements.speakerIcon.classList.remove('hidden');
+        this.elements.mutedIcon.classList.add('hidden');
+    }
+    
+    /**
+     * Show the muted icon
+     */
+    showMutedIcon() {
+        this.elements.speakerIcon.classList.add('hidden');
+        this.elements.mutedIcon.classList.remove('hidden');
+    }
+    
+    /**
+     * Update the audio control button appearance
+     */
+    updateAudioControlAppearance() {
+        if (this.state.audioMuted) {
+            this.elements.audioControl.classList.add('muted');
+            this.elements.audioControl.setAttribute('aria-label', 'Unmute wave sounds');
+        } else {
+            this.elements.audioControl.classList.remove('muted');
+            this.elements.audioControl.setAttribute('aria-label', 'Mute wave sounds');
+        }
     }
     
     /**
      * Set up all event listeners for user interactions
      */
     setupEventListeners() {
+        // Audio control button
+        this.elements.audioControl.addEventListener('click', () => {
+            this.toggleAudio();
+        });
+        
         // Exit button - close window/tab
         this.elements.exitBtn.addEventListener('click', () => {
             this.handleExit();
@@ -84,6 +175,18 @@ class BreathingExercise {
         document.addEventListener('keydown', (event) => {
             this.handleKeydown(event);
         });
+        
+        // Handle user interaction to enable audio (for browsers with strict autoplay policies)
+        document.addEventListener('click', () => {
+            if (!this.state.audioInitialized && !this.state.audioMuted && this.elements.waveAudio) {
+                this.elements.waveAudio.play().then(() => {
+                    this.state.audioInitialized = true;
+                    console.log('Audio started after user interaction');
+                }).catch((error) => {
+                    console.log('Audio still blocked after user interaction:', error);
+                });
+            }
+        }, { once: true });
     }
     
     /**
@@ -102,6 +205,10 @@ class BreathingExercise {
                     this.startExercise();
                 }
                 break;
+            case 'm':
+            case 'M':
+                this.toggleAudio();
+                break;
         }
     }
     
@@ -109,6 +216,11 @@ class BreathingExercise {
      * Handle exit action - try to close window, fallback to alert
      */
     handleExit() {
+        // Stop audio when exiting
+        if (this.elements.waveAudio && !this.state.audioMuted) {
+            this.elements.waveAudio.pause();
+        }
+        
         try {
             window.close();
         } catch (error) {
@@ -125,6 +237,14 @@ class BreathingExercise {
         this.state.currentCycle = 1;
         this.hideCompletionUI();
         this.updateCycleDisplay();
+        
+        // Start audio if not muted and not already playing
+        if (!this.state.audioMuted && this.elements.waveAudio && this.elements.waveAudio.paused) {
+            this.elements.waveAudio.play().catch((error) => {
+                console.log('Could not start audio during exercise start:', error);
+            });
+        }
+        
         this.runCurrentPhase();
     }
     
@@ -176,7 +296,7 @@ class BreathingExercise {
             this.state.currentCount = remaining;
             this.elements.timer.textContent = remaining;
 
-            // Update circle animation
+            // Update circle animation - FIXED
             this.updateCircleAnimation(phase, progress);
 
             // Continue animation or move to next phase
@@ -209,7 +329,7 @@ class BreathingExercise {
     }
 
     /**
-     * Update the breathing circle animation based on phase and progress
+     * Update the breathing circle animation based on phase and progress - FIXED
      * @param {Object} phase - Current phase configuration
      * @param {number} progress - Animation progress (0-1)
      */
@@ -218,11 +338,11 @@ class BreathingExercise {
 
         switch (phase.name) {
             case 'Inhale':
-                // Grow from normal to 1.5x size
+                // Grow from normal to 1.4x size
                 scaleFactor = 1 + 0.4 * progress;
                 break;
             case 'Exhale':
-                // Shrink from 1.5x back to normal size
+                // Shrink from 1.4x back to normal size
                 scaleFactor = 1.4 - 0.4 * progress;
                 break;
             case 'Hold':
@@ -232,7 +352,10 @@ class BreathingExercise {
                 break;
         }
 
-        this.elements.outerCircle.style.transform = `scale(${scaleFactor})`;
+        // Apply the transform immediately - FIXED
+        if (this.elements.outerCircle) {
+            this.elements.outerCircle.style.transform = `scale(${scaleFactor})`;
+        }
     }
     
     /**
@@ -241,7 +364,7 @@ class BreathingExercise {
      */
     updateInstructions(instruction) {
         this.elements.instructions.innerHTML = 
-            `<p class="text-xl text-slate-600 leading-relaxed font-light">${instruction}</p>`;
+            `<p class="text-xl text-white/95 leading-relaxed font-light text-shadow-soft">${instruction}</p>`;
     }
     
     /**
@@ -293,7 +416,9 @@ class BreathingExercise {
         this.state.isRunning = false;
         
         // Reset circle scale
-        this.elements.outerCircle.style.transform = 'scale(1)';
+        if (this.elements.outerCircle) {
+            this.elements.outerCircle.style.transform = 'scale(1)';
+        }
     }
 }
 
